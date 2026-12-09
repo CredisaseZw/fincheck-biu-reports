@@ -484,24 +484,19 @@ class TokenFreeCompanyQueryViewSet(GenericViewSet):
     pagination_class = None
 
     def list(self, request, *args, **kwargs):
-        reg_no = request.query_params.get("search", "").strip()
-        if not reg_no:
-            raise ValidationError({"search": "Registration number is required."})
+        search_value = request.query_params.get("search", "").strip()
+        if not search_value:
+            raise ValidationError({"search": "Search value is required."})
 
-        matches = list(
-            self.get_queryset()
-            .filter(
-                Q(registration_number__iexact=reg_no)
-                | Q(re_registration_number__iexact=reg_no)
-            )[:2]
-        )
+        matches = self.get_queryset().filter(
+                  Q(registered_name__icontains=search_value)
+                | Q(registration_number__iexact=search_value)
+                | Q(re_registration_number__iexact=search_value)
+            )[:5]
 
-        if not matches:
-            raise Http404("No company found with that registration number.")
-        if len(matches) > 1:
-            return Response(
-                {"error": "Multiple companies match this registration number."},
-                status=409,
-            )
-
-        return Response(self.get_serializer(matches[0]).data)
+        if matches.count() == 0:
+            raise Http404("No company found with that search value.")
+        return Response(self.get_serializer(
+            instance=matches, 
+            many= True
+        ).data)
