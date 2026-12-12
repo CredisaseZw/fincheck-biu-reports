@@ -22,14 +22,7 @@ COMPANIES = [
         "is_address_registered_verified": True,
         "overview": {
             "trading_status": "active",
-            "legal_form": "llc",
-            "condition": "good",
-            "trend": "improving",
-            "number_of_employees": 120,
-            "last_financial_result": "450000.00",
-            "net_asset_value": "1200000.00",
-            "authorized_share_capital": "2000000.00",
-            "issued_share_capital": "1500000.00",
+            "legal_form": "llc"
         },
         "structure": {
             "holding_company": "Sunrise Holdings Ltd",
@@ -64,13 +57,6 @@ COMPANIES = [
         "overview": {
             "trading_status": "active",
             "legal_form": "plc",
-            "condition": "good",
-            "trend": "improving",
-            "number_of_employees": 75,
-            "last_financial_result": "850000.00",
-            "net_asset_value": "2200000.00",
-            "authorized_share_capital": "3000000.00",
-            "issued_share_capital": "2500000.00",
         },
         "structure": {
             "holding_company": "TechNova Africa",
@@ -104,14 +90,7 @@ COMPANIES = [
         "is_address_registered_verified": True,
         "overview": {
             "trading_status": "active",
-            "legal_form": "partnership",
-            "condition": "good",
-            "trend": "stable",
-            "number_of_employees": 230,
-            "last_financial_result": "650000.00",
-            "net_asset_value": "3500000.00",
-            "authorized_share_capital": "5000000.00",
-            "issued_share_capital": "3200000.00",
+            "legal_form": "partnership"
         },
         "structure": {
             "holding_company": "GreenFields Group",
@@ -145,14 +124,7 @@ COMPANIES = [
         "is_address_registered_verified": True,
         "overview": {
             "trading_status": "active",
-            "legal_form": "llc",
-            "condition": "fair",
-            "trend": "stable",
-            "number_of_employees": 180,
-            "last_financial_result": "1100000.00",
-            "net_asset_value": "4700000.00",
-            "authorized_share_capital": "6000000.00",
-            "issued_share_capital": "4200000.00",
+            "legal_form": "llc"
         },
         "structure": {
             "holding_company": "UrbanBuild Holdings",
@@ -186,14 +158,7 @@ COMPANIES = [
         "is_address_registered_verified": True,
         "overview": {
             "trading_status": "active",
-            "legal_form": "plc",
-            "condition": "good",
-            "trend": "improving",
-            "number_of_employees": 95,
-            "last_financial_result": "720000.00",
-            "net_asset_value": "1800000.00",
-            "authorized_share_capital": "2500000.00",
-            "issued_share_capital": "2000000.00",
+            "legal_form": "plc"
         },
         "structure": {
             "holding_company": "BlueWave Logistics Group",

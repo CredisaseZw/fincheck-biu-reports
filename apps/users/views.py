@@ -1,4 +1,4 @@
-from .models import User, Enquiries
+from .models import User, Enquiries, APIKey
 from rest_framework import status as STATUS
 from rest_framework.response import Response
 from apps.utils.permissions import IsStaffUser
@@ -8,12 +8,23 @@ from django.contrib.contenttypes.models import ContentType
 from rest_framework.mixins import ListModelMixin, RetrieveModelMixin, DestroyModelMixin, UpdateModelMixin
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
-from .serializers import UserSignInSerializers, CreateUserSerializer, UserSerializer, ChangePasswordSerializer, EnquirySerializer, WriteUserSerializer
+from .serializers import (
+    UserSignInSerializers, 
+    CreateUserSerializer, 
+    UserSerializer, 
+    ChangePasswordSerializer, 
+    EnquirySerializer, 
+    WriteUserSerializer,
+    APIKeySerializer,
+    CreateAPIKeySerializer
+)
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.request import Request
 from rest_framework.filters import OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework_simplejwt.exceptions import TokenError
 from apps.users.filters import UsersSearchFilter, UserFilterSet
+from rest_framework.decorators import action
 from apps.utils.helpers import validate_serializer, get_content_type_id
 import logging
 
@@ -152,7 +163,7 @@ class UsersViewset(
 ):
     permission_classes = [IsStaffUser]
     filter_backends = [DjangoFilterBackend, OrderingFilter, UsersSearchFilter]
-    queryset = User.objects.all()
+    queryset = User.objects.all().select_related("api_keys")
     filterset_class = UserFilterSet
     ordering = ["-created_at"]
 
@@ -161,7 +172,38 @@ class UsersViewset(
             return WriteUserSerializer
         return UserSerializer
 
+    @action(methods=['POST'], url_path='enable_api_key', detail=True)
+    def enable_api_key(self, request: Request, *args, **kwargs):
+        data = request.data
+        user = request.user
+        serializer = CreateAPIKeySerializer(data=data)
+        error = validate_serializer(serializer=serializer)
+        if error:
+            return error
 
+        valid_data = serializer.validated_data
+        try:
+            api_key = APIKey.objects.get(user = user)
+            if api_key.is_active:
+                return Response({
+                    "error" : "API Key already active."
+                }, status=STATUS.HTTP_400_BAD_REQUEST)
+        except:
+            api_key, raw = APIKey.issue(
+                user=user,
+                name=valid_data.get("name", None),
+                expires_at=valid_data.get("expires_at", None)
+            )   
+            return Response({
+                "raw" : raw,
+                **APIKeySerializer(instance= api_key).data
+            }, status=STATUS.HTTP_200_OK)
+
+        return Response({
+            "error" : "Something went wrong."
+        }, status=STATUS.HTTP_400_BAD_REQUEST)
+
+      
     def perform_update(self, serializer):
         password = self.request.data.get("password", None)
         is_active = self.request.data.get("is_active", None)

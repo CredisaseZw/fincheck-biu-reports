@@ -1,4 +1,4 @@
-from apps.users.models import User, Enquiries
+from apps.users.models import User, Enquiries, APIKey
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 from apps.utils.helpers import _content_ob_serializer
@@ -86,7 +86,29 @@ class UserSignInSerializers(serializers.Serializer):
                 "access": str(token.access_token),
                 "refresh": str(token),
             }
-        }    
+        }   
+     
+class APIKeySerializer(serializers.ModelSerializer):
+    api_key = serializers.SerializerMethodField()
+    class Meta:
+        model = APIKey
+        fields = [
+            "api_key",
+            "name", 
+            "expires_at",
+            "created_at", 
+            "revoked_at",
+            "is_active"
+        ]
+
+    def get_api_key(self, instance):
+        return f"{instance.prefix}.{'*' * 32}"
+    
+class CreateAPIKeySerializer(serializers.Serializer):
+    name= serializers.CharField(required=False,max_length= 100)
+    expires_at = serializers.DateTimeField(required =False)
+    api_user = serializers.IntegerField(required=True)
+
 class CreateUserSerializer(serializers.Serializer):
     first_name = serializers.CharField(required=True)
     last_name = serializers.CharField(required=True)
