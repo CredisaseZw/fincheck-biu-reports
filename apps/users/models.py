@@ -129,6 +129,8 @@ class APIKey(models.Model):
         api_key_instance.prefix = prefix
         api_key_instance.hashed_key = hash_key(raw)
         api_key_instance.name = name
+        api_key_instance.revoked_at= None
+        api_key_instance.created_at= timezone.now()
         api_key_instance.expires_at = expires_at
 
         api_key_instance.save()
@@ -137,8 +139,8 @@ class APIKey(models.Model):
     def revoke(self, time):
         if not self.expires_at:
             self.expires_at = timezone.now()
-            super().save()
-
+            self.save(update_fields=["revoked_at"])
+            
     @property
     def is_active(self):
         expired = self.expires_at and self.expires_at <= timezone.now()

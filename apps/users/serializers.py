@@ -1,6 +1,7 @@
 from apps.users.models import User, Enquiries, APIKey
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.utils import timezone
 from apps.utils.helpers import _content_ob_serializer
 
 
@@ -107,7 +108,10 @@ class APIKeySerializer(serializers.ModelSerializer):
 class CreateAPIKeySerializer(serializers.Serializer):
     name= serializers.CharField(required=False,max_length= 100)
     expires_at = serializers.DateTimeField(required =False)
-    api_user = serializers.IntegerField(required=True)
+    def validate_expires_at(self, value):
+        if value <= timezone.now():
+            raise serializers.ValidationError("Expiry must be in the future.")
+        return value
 
 class CreateUserSerializer(serializers.Serializer):
     first_name = serializers.CharField(required=True)

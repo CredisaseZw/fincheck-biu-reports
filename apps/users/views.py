@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from apps.utils.permissions import IsStaffUser
 from apps.utils.base_viewset import UpdatedByMixin, BaseAuthJSONViewSet
 from rest_framework.viewsets import GenericViewSet
+from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
 from rest_framework.mixins import ListModelMixin, RetrieveModelMixin, DestroyModelMixin, UpdateModelMixin
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -18,6 +19,7 @@ from .serializers import (
     APIKeySerializer,
     CreateAPIKeySerializer
 )
+from django.db import transaction
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.request import Request
 from rest_framework.filters import OrderingFilter
@@ -172,42 +174,79 @@ class UsersViewset(
             return WriteUserSerializer
         return UserSerializer
 
-    @action(methods=['POST'], url_path='enable_api_key', detail=True)
+    @action(methods=['POST'], url_path='enable-api-key', detail=True)
     def enable_api_key(self, request: Request, *args, **kwargs):
-        data = request.data
-        user = request.user
-        serializer = CreateAPIKeySerializer(data=data)
+        serializer = CreateAPIKeySerializer(data=request.data)
         error = validate_serializer(serializer=serializer)
         if error:
             return error
 
         valid_data = serializer.validated_data
-        try:
-            api_key = APIKey.objects.get(user = user)
-            if api_key.is_active:
+
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk= self.get_object().id)
+            existing = APIKey.objects.filter(user=user).first()
+
+            if existing and existing.is_active:
                 return Response({
                     "error" : "API Key already active."
                 }, status=STATUS.HTTP_400_BAD_REQUEST)
-        except:
+            
             api_key, raw = APIKey.issue(
                 user=user,
                 name=valid_data.get("name", None),
                 expires_at=valid_data.get("expires_at", None)
-            )   
-            return Response({
-                "raw" : raw,
-                **APIKeySerializer(instance= api_key).data
-            }, status=STATUS.HTTP_200_OK)
+            )  
 
         return Response({
-            "error" : "Something went wrong."
-        }, status=STATUS.HTTP_400_BAD_REQUEST)
+            "raw" : raw,
+            **APIKeySerializer(instance= api_key).data
+        }, status=STATUS.HTTP_200_OK)
 
-      
+    @action(url_path="regenerate-api-key", detail=True, methods=['POST'])
+    def regenerate_api_key(self, request:Request, *args, **kwargs):
+        serializer = CreateAPIKeySerializer(data= request.data)
+        error= validate_serializer(serializer)
+        if error:
+            return error
+
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk= self.get_object().id)
+            existing_key = APIKey.objects.filter(user=user).first()
+            valid_data = serializer.validated_data
+
+            api_key, raw= APIKey.regenerate(
+                existing_key, 
+                name =valid_data.get("name", existing_key.name if existing_key else None),
+                expires_at=valid_data.get("expires_at", None)
+            )
+        return Response({
+            "raw" : raw,
+            **APIKeySerializer(instance= api_key).data
+        }, status=STATUS.HTTP_200_OK)
+
+    @action(url_path="revoke-api-key", detail=True, methods=['DELETE'])
+    def revoke_api_key(self, request, *args, **kwargs):
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk= self.get_object().id)
+            existing_key = APIKey.objects.filter(user=user).first()
+
+            if existing_key.revoked_at:
+                return Response ({
+                    "error":"API Key is already revoked."
+                }, status=STATUS.HTTP_400_BAD_REQUEST)
+
+            existing_key.revoked_at = timezone.now()
+            existing_key.save()
+
+        return Response({
+            "success" : "API Key successfully revoked."
+        }, status=STATUS.HTTP_204_NO_CONTENT)
+    
     def perform_update(self, serializer):
         password = self.request.data.get("password", None)
         is_active = self.request.data.get("is_active", None)
-        instance = serializer.save()
+        instance = serializer.save() 
         changed = False
         if password:
             instance.set_password(password)
