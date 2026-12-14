@@ -439,6 +439,7 @@ body {{
   border-bottom: 1px solid {c.BORDER};
 }}
 .summary-metrics tr:last-child td {{ border-bottom: none; }}
+.summary-metrics.two-col td {{ width: 50%; }}
 .summary-metrics td:last-child {{ border-right: none; }}
 .metric-lbl {{
   font-size: 6.5pt;
@@ -741,6 +742,7 @@ body {{
         claims = self._subject.get("claims", [])
         absconders = self._subject.get("absconders", [])
         directors = self._subject.get("directors", [])
+        directorships = self._subject.get("directorships") or []
       
         reg_years = "—"
         if self._subject_type == "company":
@@ -761,12 +763,24 @@ body {{
               <div class="metric-val"{style_attr}>{value}</div>
             </td>"""
 
+        if self._subject_type == "company":
+            metric_cells = (
+                metric_cell("Credit Defaults", str(len(claims) + len(absconders)))
+                + metric_cell("Years Incorporated", reg_years)
+                + metric_cell("Directors", str(len(directors)))
+            )
+            metrics_table_class = "summary-metrics"
+        else:
+            metric_cells = (
+                metric_cell("Credit Defaults", str(len(claims) + len(absconders)))
+                + metric_cell("Directorships", str(len(directorships)))
+            )
+            metrics_table_class = "summary-metrics two-col"
+
         metrics = f"""
-        <table class="summary-metrics">
+        <table class="{metrics_table_class}">
           <tr>
-            {metric_cell("Credit Defaults", str(len(claims) + len(absconders)))}
-            {metric_cell("Years Incorporated", reg_years)}
-            {metric_cell("Directors", str(len(directors)))}
+            {metric_cells}
           </tr>
         </table>"""
 
