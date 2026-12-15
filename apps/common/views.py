@@ -16,6 +16,7 @@ from .report_types import (
     IndividualReportSchema,
     ReportType
 )
+from django.db import transaction
 from apps.individuals.models import Individuals
 from apps.companies.models import Company
 from apps.individuals.serializers import IndividualSerializer
@@ -26,11 +27,10 @@ import logging
 logger = logging.getLogger(__name__)
 
 class FinancialsViewSet(
-    GenericViewSet,
-    CreateModelMixin,
-    UpdateModelMixin,
-    UpdatedByMixin
-):
+    UpdatedByMixin,
+    CreateModelMixin, 
+    UpdateModelMixin, 
+    GenericViewSet):
     permission_classes = [IsStaffUser]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     queryset = Financials.objects.prefetch_related("financial_files").all()
@@ -42,7 +42,6 @@ class FinancialsViewSet(
         return FinancialsSerializer
 
     def _handle_financial_files(self, request, instance):
-        # Handle updates to existing files
         for key in request.data.keys():
             if key.startswith('existing_files[') and key.endswith('].id'):
                 idx = key.split('[')[1].split(']')[0]
@@ -51,7 +50,6 @@ class FinancialsViewSet(
                 if file_id and title is not None:
                     FinancialFiles.objects.filter(id=file_id, financial=instance).update(file_title=title)
 
-        # Handle new files
         for key in request.data.keys():
             if key.startswith('new_files_titles['):
                 idx = key.split('[')[1].split(']')[0]
@@ -87,9 +85,11 @@ class FinancialsViewSet(
         error = validate_serializer(serializer=serializer)
         if error:
             return error
-        instance = self.perform_create(serializer=serializer)
-        
-        self._handle_financial_files(request, instance)
+
+        with transaction.atomic():
+            self.perform_create(serializer=serializer)
+            instance = serializer.instance
+            self._handle_financial_files(request, instance)
         
         return Response(
             FinancialsSerializer(serializer.instance).data,
@@ -126,7 +126,6 @@ class FinancialsViewSet(
         self.perform_update(serializer=serializer)
         self._handle_financial_files(request, instance)
         
-        # Refresh instance to get updated files
         instance.refresh_from_db()
         return Response(
             FinancialsSerializer(serializer.instance).data,
@@ -136,6 +135,7 @@ class FinancialsViewSet(
 class DeleteFinancialFile(GenericViewSet, DestroyModelMixin):
     queryset = FinancialFiles.objects.all()
     permission_classes = [IsStaffUser]
+
 class DeleteTradeReferenceViewSet(GenericViewSet, DestroyModelMixin):
     queryset =  TradeReferences.objects.all()
     permission_classes = [IsStaffUser]

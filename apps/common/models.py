@@ -145,12 +145,6 @@ class ProfessionalPartners(BaseModelWithSubject): #PUSH TO COMMON
         verbose_name = _("Professional Partner")
         verbose_name_plural = _("Professional Partners")
         ordering = ["-created_at"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["subject_content_type", "subject_object_id"],
-                name="unique_professional_partners_per_subject"
-            )
-        ]
 
 
 class Financials(BaseModelWithSubject):    
@@ -196,10 +190,14 @@ class Financials(BaseModelWithSubject):
         db_table = "financials"
         verbose_name = _("Financials")
         verbose_name_plural = _("Financials")
+        indexes = [
+            models.Index(fields=["subject_content_type", "subject_object_id", "financial_year"]),
+        ]
         constraints = [
             models.UniqueConstraint(
-                fields=["subject_content_type", "subject_object_id"],
-                name="unique_financials_per_subject"
+                fields=["subject_content_type", "subject_object_id", "financial_year"],
+                name="unique_financials_per_subject_per_year",
+                nulls_distinct=False,
             )
         ]
 

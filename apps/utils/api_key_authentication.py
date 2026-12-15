@@ -12,6 +12,7 @@ class APIKeyAuthentication(BaseAuthentication):
         if not parts or parts[0].lower() != self.keyword.lower().encode():
             return None
         try:
+            
             if len(parts) != 2:
                 raise ValueError
             raw = parts[1].decode()

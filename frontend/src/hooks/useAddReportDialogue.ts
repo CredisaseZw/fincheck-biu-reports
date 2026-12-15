@@ -288,12 +288,12 @@ function useAddReportDialogue(list_report?: ListReport) {
       company.financials
       ? {
         id: company.financials.id,
-        total_assets: company.financials.total_assets ?? undefined,
-        net_profit: company.financials.net_profit ?? "",
-        net_worth: company.financials.net_worth ?? "",
-        total_revenue: company.financials.total_revenue ?? "",
+        total_assets: String(company.financials.total_assets ?? ""),
+        net_profit: String(company.financials.net_profit ?? ""),
+        net_worth: String(company.financials.net_worth ?? ""),
+        total_revenue: String(company.financials.total_revenue ?? ""),
         financial_year: company.financials.financial_year,
-        asset_ratio : company.financials.asset_ratio ?? undefined, 
+        asset_ratio : String(company.financials.asset_ratio ?? ""), 
         files : company.financials.files.map((item)=>({
           id : item.id,
           default_file : item.file ?? "",
