@@ -229,7 +229,7 @@ function CreateUserDialog({ editingUser, externalOpen, onExternalOpenChange }: C
                         )}
                     />
                   )}
-                  
+
                   <div className="flex w-full justify-end">
                     <Button
                         disabled = {isPending}

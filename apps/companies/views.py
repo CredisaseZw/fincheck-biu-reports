@@ -3,7 +3,8 @@ from .models import (
     Company,
     CompanyManagement,
 )
-#from apps.utils.api_key_authentication import APIKeyAuthentication
+from rest_framework.permissions import IsAuthenticated
+from apps.utils.api_key_authentication import APIKeyAuthentication
 from .serializers import (
     CompanyCreateSerializer,
     CompanyListSerializer,
@@ -40,8 +41,7 @@ from apps.shareholding.serializers import (
     ShareholderWriteSerializer
 )
 from django.db.models import Prefetch
-from rest_framework.throttling import AnonRateThrottle
-from apps.utils.permissions import HasSecretHeader
+from rest_framework.throttling import UserRateThrottle
 import logging
 
 logger = logging.getLogger(__name__)
@@ -474,9 +474,9 @@ class CompaniesViewSet(BaseAuthJSONViewSet):
         return Response(read_serializer.data, status=STATUS.HTTP_200_OK)
 
 class TokenFreeCompanyQueryViewSet(GenericViewSet):
-    authentication_classes = []
-    permission_classes = [HasSecretHeader]
-    throttle_classes = [AnonRateThrottle]
+    authentication_classes = [APIKeyAuthentication]
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle]
 
     queryset = Company.objects.select_related(
         "overview").filter(is_deleted=False)

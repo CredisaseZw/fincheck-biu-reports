@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 
 const optionButtonVariants = cva(
   [
-    "inline-flex items-center justify-center gap-2",
+    "inline-flex items-center justify-start gap-2",
     "rounded-md border text-xs font-medium",
     "transition-all duration-200",
     "cursor-pointer select-none",

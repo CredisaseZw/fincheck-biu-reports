@@ -200,13 +200,14 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # REST Framework
 REST_FRAMEWORK = {
     'PAGE_SIZE': 20,
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min"},
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "500/day"},
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication', # Add Cookie cache later
         'rest_framework.authentication.SessionAuthentication',
-    ]
+    ],
+
 }
 
 #STORAGE SETTING 

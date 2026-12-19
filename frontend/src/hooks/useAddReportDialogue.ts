@@ -470,8 +470,6 @@ function useAddReportDialogue(list_report?: ListReport) {
     if(!clientObjectId || !subjectObjectId) return;
     setReportLoading(true);
 
-    console.log(analystId)
-
     const payload = {
       ...(analystId && { analyst_id : analystId }),
       ...(username && { username : username,}),

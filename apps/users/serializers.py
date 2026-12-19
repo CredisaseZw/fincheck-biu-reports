@@ -15,12 +15,29 @@ class WriteUserSerializer(serializers.ModelSerializer):
             'is_staff',
             'is_active'
         ]
+class APIKeySerializer(serializers.ModelSerializer):
+    prefix = serializers.SerializerMethodField()
+    class Meta:
+        model = APIKey
+        fields = [
+            "prefix",
+            "name", 
+            "expires_at",
+            "created_at", 
+            "revoked_at",
+            "is_active"
+        ]
+
+    def get_prefix(self, instance):
+        return f"{instance.prefix}.{'*' * 32}"
 
 class UserSerializer(serializers.ModelSerializer):
     full_name = serializers.SerializerMethodField()
     i_a = serializers.SerializerMethodField()
     i_s = serializers.SerializerMethodField()
     client = serializers.SerializerMethodField()
+    api_keys = APIKeySerializer()
+    
     class Meta:
         model = User
         fields = [
@@ -29,7 +46,8 @@ class UserSerializer(serializers.ModelSerializer):
             'full_name',
             'email',
             'i_a',
-            'i_s'
+            'i_s',
+            'api_keys'
         ]
 
     def get_client(self, instance: User):
@@ -89,25 +107,11 @@ class UserSignInSerializers(serializers.Serializer):
             }
         }   
      
-class APIKeySerializer(serializers.ModelSerializer):
-    api_key = serializers.SerializerMethodField()
-    class Meta:
-        model = APIKey
-        fields = [
-            "api_key",
-            "name", 
-            "expires_at",
-            "created_at", 
-            "revoked_at",
-            "is_active"
-        ]
 
-    def get_api_key(self, instance):
-        return f"{instance.prefix}.{'*' * 32}"
-    
 class CreateAPIKeySerializer(serializers.Serializer):
     name= serializers.CharField(required=False,max_length= 100)
     expires_at = serializers.DateTimeField(required =False)
+
     def validate_expires_at(self, value):
         if value <= timezone.now():
             raise serializers.ValidationError("Expiry must be in the future.")

@@ -108,7 +108,7 @@ class APIKey(models.Model):
     revoked_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
-        return f"{self.user.get_fullname()}: {self.name} ({self.prefix})"
+        return f"{self.user.get_full_name()}: {self.name} ({self.prefix})"
 
     @classmethod
     def issue(cls, user , name=None, expires_at=None):

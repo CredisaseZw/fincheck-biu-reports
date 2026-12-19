@@ -124,14 +124,23 @@ export interface ListReport extends Timestamps{
   report_date:string |null,
   finalized_at : string | null
 }
-
+export interface APIKeyContent {
+  prefix: string,
+  raw: string | null,
+  name: string | null,
+  expires_at: string | null,
+  created_at: string,
+  revoked_at: string | null
+  is_active: boolean
+}
 export interface User {
   id: number;
   full_name: string;
   email: string;
   client: MiniCompany | MiniIndividual | null;
   i_a: boolean | string;
-  i_s: boolean | string
+  i_s: boolean | string,
+  api_keys: APIKeyContent | null
 }
 
 export interface SignInResponse extends User {

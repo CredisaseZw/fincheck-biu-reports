@@ -42,7 +42,7 @@ interface props {
     onSuccess? : (id: number) => void
 }
 function useCompanyDetails({company_overview, report_id, subject_type}:props) {
-    const {mutate, isPending } = useInstanceMutation()
+    const { mutate, isPending } = useInstanceMutation()
     const client = useQueryClient()
     const cache = useDetailCacheUpdate<Report>(["report", subject_type, report_id])
     const CACHE_KEY = useMemo(()=>genStorageKey(report_id, subject_type, "company_details"), [report_id,subject_type])
@@ -70,7 +70,6 @@ function useCompanyDetails({company_overview, report_id, subject_type}:props) {
     }, [company_overview, reset]);
 
     useEffect(()=>{
-        
         const state = getItem(CACHE_KEY)
         if(state === "touched") onTouched();
     }, [report_id, subject_type, CACHE_KEY, onTouched])

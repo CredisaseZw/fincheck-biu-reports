@@ -185,6 +185,10 @@ class UsersViewset(
 
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk= self.get_object().id)
+            if not user.is_active:
+                return Response({
+                    "error" : "User is not active"
+                }, status=STATUS.HTTP_400_BAD_REQUEST)
             existing = APIKey.objects.filter(user=user).first()
 
             if existing and existing.is_active:
@@ -212,6 +216,10 @@ class UsersViewset(
 
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk= self.get_object().id)
+            if not user.is_active:
+                return Response({
+                    "error" : "User is not active"
+                }, status=STATUS.HTTP_400_BAD_REQUEST)
             existing_key = APIKey.objects.filter(user=user).first()
             valid_data = serializer.validated_data
 
@@ -229,6 +237,10 @@ class UsersViewset(
     def revoke_api_key(self, request, *args, **kwargs):
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk= self.get_object().id)
+            if not user.is_active:
+                return Response({
+                    "error" : "User is not active"
+                }, status=STATUS.HTTP_400_BAD_REQUEST)
             existing_key = APIKey.objects.filter(user=user).first()
 
             if existing_key.revoked_at:
@@ -236,7 +248,7 @@ class UsersViewset(
                     "error":"API Key is already revoked."
                 }, status=STATUS.HTTP_400_BAD_REQUEST)
 
-            existing_key.revoked_at = timezone.now()
+            existing_key.revoked_at = timezone.now() 
             existing_key.save()
 
         return Response({

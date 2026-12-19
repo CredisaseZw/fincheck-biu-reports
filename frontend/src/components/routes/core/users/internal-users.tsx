@@ -15,6 +15,9 @@ import DeleteUserDialog from "@/dialogues/DeleteUserDialog";
 import useInternalUsers from "@/hooks/api/useInternalUsers";
 import type { User } from "@/types/core";
 import { Pencil } from "lucide-react";
+import OptionButton from "@/components/general/OptionButton";
+import ActivateAPIKeyDialogue from "@/dialogues/ActivateAPIKeyDialogue";
+import RevokeAPIKeyDialog from "@/dialogues/RevokeAPIKeyDialog";
 
 function InternalUsers() {
     const {
@@ -112,17 +115,23 @@ function InternalUsers() {
                 <TableCell>
                   <div className="flex justify-center items-center">
                     <OptionsWrapper>
-                      <>
-                        <button
-                          type="button"
-                          className="flex items-center gap-2 text-sm px-2 py-1.5 rounded-md hover:bg-accent cursor-pointer w-full text-left"
-                          onClick={() => handleEditUser(item)}
-                        >
-                          <Pencil size={14} />
-                          Edit User
-                        </button>
-                        <DeleteUserDialog id={item.id} />
-                      </>
+                      <OptionButton
+                        label = "Edit User"
+                        Icon={Pencil}
+                        onClick={()=> handleEditUser(item)}
+                      />
+                      <ActivateAPIKeyDialogue
+                        user_id = {item.id}
+                        api_key={item.api_keys}
+                      />
+                      {
+                        item.api_keys && 
+                        item.api_keys?.is_active &&
+                        <RevokeAPIKeyDialog
+                          user_id= {item.id}
+                        />
+                      }
+                      <DeleteUserDialog id={item.id} />
                     </OptionsWrapper>
                   </div>
                 </TableCell>

@@ -1,7 +1,7 @@
 import BizsafeReportsList from "@/components/routes/core/bizsafe/bizsafe-reports-list";
 import BusinessReports from "@/components/routes/core/reports/business-reports";
 import Dashboard from "@/components/routes/core/reports/dashboard";
-import InternalUsers from "@/components/routes/core/reports/internal-users";
+import InternalUsers from "@/components/routes/core/users/internal-users";
 import LiveReports from "@/components/routes/core/reports/live-reports";
 import type { RouteItem } from "@/types/core";
 import { Archive, FileText, LayersPlus, LayoutDashboardIcon, Users2} from "lucide-react";
