@@ -321,8 +321,8 @@ export const getIndividualLookupValues = (
 }
 
 export function getYearRange(yearsBack: number = 50): number[] {
-  const currentYear = new Date().getFullYear();
-  return Array.from({ length: yearsBack + 1 }, (_, i) => currentYear - i);
+  const endYear = getCycle(new Date()).year;
+  return Array.from({ length: yearsBack + 1 }, (_, i) => endYear - i);
 }
 
 export function display(value: string | number | null | undefined): string {
