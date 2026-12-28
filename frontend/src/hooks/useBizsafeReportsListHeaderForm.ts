@@ -8,12 +8,13 @@ import useGetBizSafeReports from "./api/useGetBizSafeReports";
 import type { setBizsafeResultsType } from "./useBizsafeReportsList";
 import { toast } from "sonner";
 
+const now = new Date()
 const YEARS = getYearRange(50).map(item => String(item));
 const REPORT_SELECTION = z.enum(["client", "subject"])
 const YEARS_ENUM = z.enum(YEARS)
 const MONTHS_ENUM =  z.enum(LONG_MONTHS)
-const CURRENT_YEAR = getCurrentYear()
-const CURRENT_MONTH = getCurrentMonth()
+const CURRENT_YEAR = String(now.getFullYear())
+const CURRENT_MONTH = LONG_MONTHS[now.getMonth()]
 
 const schema = z.object({
     report_selection: REPORT_SELECTION, 
