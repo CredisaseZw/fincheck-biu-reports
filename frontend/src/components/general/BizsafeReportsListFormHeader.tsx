@@ -89,6 +89,7 @@ function BizsafeReportsListFormHeader({
                       <Select 
                         disabled = {mode === "period_month"}
                         onValueChange={field.onChange}
+                        key={getValues("m_year")}
                         defaultValue={field.value}>
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder = "Year"/>
