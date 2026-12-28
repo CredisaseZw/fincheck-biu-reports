@@ -90,7 +90,7 @@ function BizsafeReportsListFormHeader({
                         disabled = {mode === "period_month"}
                         onValueChange={field.onChange}
                         key={getValues("m_year")}
-                        defaultValue={field.value}>
+                        defaultValue={getValues("m_year")}>
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder = "Year"/>
                         </SelectTrigger>
@@ -151,7 +151,7 @@ function BizsafeReportsListFormHeader({
                         disabled = {mode === "month"}
                         key = {getValues("p_year")}
                         onValueChange={field.onChange}
-                        defaultValue={field.value}>
+                        defaultValue={getValues("p_year")}>
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder = "Year"/>
                         </SelectTrigger>
